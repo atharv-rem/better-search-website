@@ -32,7 +32,7 @@ const features = [
 	<main class="mx-auto w-full max-w-[1130px] px-5 pt-24 pb-32 sm:px-10 sm:pt-[200px]">
 		<header class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
 			<h1 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
-				clean, super fast<br />
+				<span class="sr-only">Better Search: </span>clean, super fast<br />
 				search <span class="text-neutral-500 dark:text-neutral-400">for windows</span>
 			</h1>
 
@@ -49,9 +49,10 @@ const features = [
 				<button
 					id="theme-toggle"
 					type="button"
-					aria-label="Toggle dark mode"
 					class="flex h-9 w-11 cursor-pointer items-center justify-center rounded-lg bg-black text-white shadow-md shadow-black/10 transition-opacity hover:opacity-80 dark:bg-neutral-900 dark:ring-1 dark:ring-neutral-700 sm:h-[46px] sm:w-[54px] sm:rounded-xl sm:shadow-lg sm:shadow-black/25"
 				>
+					<span class="sr-only dark:hidden">Switch to dark theme</span>
+					<span class="sr-only hidden dark:inline">Switch to light theme</span>
 					<svg class="size-5 dark:hidden sm:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 					<svg class="hidden size-5 dark:block sm:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 				</button>
@@ -78,16 +79,29 @@ const features = [
 		</section>
 
 		<section class="mt-24 sm:mt-[150px]">
-			<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
-				30mb app <span class="text-neutral-500 dark:text-neutral-400">with<br />powerful features</span>
-			</h2>
+			<div class="flex items-end justify-between gap-4">
+				<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
+					30mb app <span class="text-neutral-500 dark:text-neutral-400">with<br />powerful features</span>
+				</h2>
+				<!-- The figures loop forever, so they need a way to stop (WCAG 2.2.2). Hidden when
+				     reduced motion is on: nothing moves then. -->
+				<button
+					id="figures-motion"
+					type="button"
+					aria-controls="feature-list"
+					class="shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 motion-reduce:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
+				>
+					pause animations
+				</button>
+			</div>
 
 			<ul
+				id="feature-list"
 				class="mt-9 grid grid-cols-1 border-t border-l border-neutral-200 dark:border-neutral-800 sm:grid-cols-[342fr_376fr_332fr]"
 			>
 				{
 					features.map((feature) => (
-						<li class="fg-host relative transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900 flex h-64 flex-col justify-end border-r border-b border-neutral-200 dark:border-neutral-800 p-5 sm:h-[287px]">
+						<li class="fg-host relative [content-visibility:auto] [contain-intrinsic-block-size:auto_16rem] transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900 flex h-64 flex-col justify-end border-r border-b border-neutral-200 dark:border-neutral-800 p-5 sm:h-[287px]">
 							{'figure' in feature && (
 								<div class="absolute inset-x-5 top-5 bottom-[88px]">
 									<FeatureFigure name={feature.figure} />
@@ -100,8 +114,8 @@ const features = [
 			</ul>
 		</section>
 
-		<section class="mt-24 sm:mt-[150px]" aria-labelledby="comparison-heading">
-			<h2 id="comparison-heading" class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
+		<section class="mt-24 sm:mt-[150px]">
+			<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 				better search <span class="text-neutral-500 dark:text-neutral-400">vs<br />windows search</span>
 			</h2>
 			<div class="mt-9">
@@ -109,8 +123,8 @@ const features = [
 			</div>
 		</section>
 
-		<section class="mt-24 sm:mt-[150px]" aria-labelledby="changelog-heading">
-			<h2 id="changelog-heading" class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
+		<section class="mt-24 sm:mt-[150px]" data-llms-ignore>
+			<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 				changelog <span class="text-neutral-500 dark:text-neutral-400">of every<br />release</span>
 			</h2>
 			<div class="mt-9">
@@ -119,30 +133,82 @@ const features = [
 		</section>
 	</main>
 
-	<section class="mx-auto mb-16 grid w-full max-w-[1130px] gap-10 px-5 sm:mb-24 sm:grid-cols-2 sm:gap-6 sm:px-10">
-		<div>
-			<h2 class="flex items-center gap-2.5 font-pixel text-xl text-neutral-900 dark:text-neutral-100">
-				<Logo class="size-6" aria-hidden="true" />
-				Better Search
-			</h2>
-			<p class="mt-3 max-w-[460px] text-base leading-7 text-neutral-600 dark:text-neutral-400">
-				Clean, super fast file search for Windows. A 30mb app that indexes 2 million files in about 10s and
-				searches in 10 - 100ms, entirely private and local, with open source code on GitHub.
-			</p>
+	<footer>
+		<div class="mx-auto mb-16 grid w-full max-w-[1130px] gap-10 px-5 sm:mb-24 sm:grid-cols-2 sm:gap-6 sm:px-10">
+			<div>
+				<h2 class="flex items-center gap-2.5 font-pixel text-xl text-neutral-900 dark:text-neutral-100">
+					<Logo class="size-6" aria-hidden="true" />
+					Better Search
+				</h2>
+				<p class="mt-3 max-w-[460px] text-base leading-7 text-neutral-600 dark:text-neutral-400">
+					Clean, super fast file search for Windows. A 30mb app that indexes 2 million files in about 10s and
+					searches in 10 - 100ms, entirely private and local, with open source code on GitHub.
+				</p>
+			</div>
 		</div>
-	</section>
 
-	<div aria-hidden="true" class="pointer-events-none h-[11vw] select-none overflow-hidden text-center">
-		<p class="whitespace-nowrap font-sans text-[17vw] font-medium leading-[0.85] tracking-tighter text-neutral-100 dark:text-neutral-900">better-search</p>
-	</div>
+		<div aria-hidden="true" class="pointer-events-none h-[11vw] select-none overflow-hidden text-center">
+			<p class="whitespace-nowrap font-sans text-[17vw] font-medium leading-[0.85] tracking-tighter text-neutral-100 dark:text-neutral-900">better-search</p>
+		</div>
+	</footer>
 </Layout>
 
 <script>
-	document.querySelector('#theme-toggle')?.addEventListener('click', () => {
-		const dark = document.documentElement.classList.toggle('dark');
+	// Pauses and resumes every looping figure. The record counter follows the ring's
+	// own animation, so it stops with it.
+	const toggle = document.querySelector<HTMLButtonElement>('#figures-motion');
+	const list = document.querySelector('#feature-list');
+	toggle?.addEventListener('click', () => {
+		const paused = list?.classList.toggle('fg-paused');
+		toggle.textContent = paused ? 'play animations' : 'pause animations';
+	});
+</script>
+
+<script>
+	// Two-state toggle over a three-state setting: no stored value follows the
+	// system; "light" / "dark" are stored only when they differ from it. The
+	// <meta name="color-scheme"> drives all the CSS (see global.css).
+	const KEY = 'color-scheme';
+	const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+	const systemDark = matchMedia('(prefers-color-scheme: dark)');
+	const themeColors = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+	const themeColorDefaults = themeColors.map((m) => m.media);
+
+	const read = () => {
 		try {
-			localStorage.setItem('theme', dark ? 'dark' : 'light');
+			return localStorage.getItem(KEY);
+		} catch {
+			return null;
+		}
+	};
+
+	function apply(scheme: string | null) {
+		meta.content = scheme ?? 'light dark';
+		// theme-color only knows the system preference via `media`; pin it while overridden.
+		themeColors.forEach((m, i) => {
+			const forScheme = themeColorDefaults[i].includes('dark') ? 'dark' : 'light';
+			m.media = scheme ? (scheme === forScheme ? 'all' : 'not all') : themeColorDefaults[i];
+		});
+	}
+
+	apply(read());
+
+	document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+		const rendered = read() ?? (systemDark.matches ? 'dark' : 'light');
+		const target = rendered === 'dark' ? 'light' : 'dark';
+		const system = systemDark.matches ? 'dark' : 'light';
+		const stored = target === system ? null : target;
+		try {
+			if (stored) localStorage.setItem(KEY, stored);
+			else localStorage.removeItem(KEY);
+			localStorage.removeItem('theme'); // old key, always pinned a value
 		} catch {}
+		apply(stored);
+	});
+
+	// Stay in sync when the override changes in another tab.
+	addEventListener('storage', (e) => {
+		if (e.key === KEY) apply(e.newValue);
 	});
 </script>
 
@@ -172,6 +238,8 @@ const features = [
 		if (!cached || Date.now() - cached.time > MAX_AGE) {
 			fetch(`https://api.github.com/repos/${link.dataset.repo}/releases/latest`, {
 				headers: { Accept: 'application/vnd.github+json' },
+				// Only refines a link that already works, so it shouldn't compete with the page.
+				priority: 'low',
 			})
 				.then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
 				.then((release: { assets: { name: string; browser_download_url: string }[] }) => {

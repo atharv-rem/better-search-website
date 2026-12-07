@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { CaretDownIcon, CheckIcon, ClockCounterClockwiseIcon, GearSixIcon } from "./phosphor";
 import { GlobalSearchIcon } from "./global-search-icon";
 import { RamIcon, TimeIcon } from "./stat-icons";
@@ -366,6 +366,20 @@ export default function AppDemo() {
   const showResults = results.length > 0;
   const showPanel = webQuery !== null || showResults || showRecentFiles;
 
+  // Which list the arrow keys are moving through, and its highlighted option.
+  const listId = useId();
+  const [controls, activeOption] =
+    webQuery !== null
+      ? showRecentWeb
+        ? [listId, recentWebActive]
+        : [undefined, null]
+      : showResults
+        ? [listId, activeIndex]
+        : showRecentFiles
+          ? [listId, recentFilesActive]
+          : [undefined, null];
+  const activeDescendant = controls && activeOption !== null ? `${listId}-${activeOption}` : undefined;
+
   return (
     // The Escape the app answers by hiding its window clears the box here.
     <div
@@ -414,7 +428,9 @@ export default function AppDemo() {
               <span className={statPill} style={{ boxShadow: statPillShadow }}>
                 <RamIcon size={11} />
                 {memoryMb === null ? (
-                  <span className="h-2 w-8 animate-pulse rounded-sm bg-white/15" role="status" aria-label="Reading memory usage" />
+                  <span className="h-2 w-8 motion-safe:animate-pulse rounded-sm bg-white/15">
+                    <span className="sr-only">reading memory use</span>
+                  </span>
                 ) : (
                   <>{memoryMb} MB</>
                 )}
@@ -423,6 +439,8 @@ export default function AppDemo() {
           </div>
           <SearchBox
             ref={searchRef}
+            controls={controls}
+            activeDescendant={activeDescendant}
             maxRows={4}
             value={query}
             onValueChange={setQuery}
@@ -439,8 +457,7 @@ export default function AppDemo() {
             rightSlot={
               <button
                 type="button"
-                aria-label="Settings"
-                title="Settings aren't part of the demo"
+                aria-label="Settings (not part of the demo)"
                 className="group relative isolate inline-flex size-6 cursor-pointer items-center justify-center rounded-lg p-0 outline-none transition-colors duration-80 select-none [&_svg]:size-3.5"
               >
                 <span
@@ -530,6 +547,7 @@ export default function AppDemo() {
                 </div>
                 {showRecentWeb && (
                   <RecentSearches
+                    id={listId}
                     label="Recent web searches"
                     searches={recentWeb}
                     display={(s) => s.slice(1)}
@@ -542,6 +560,7 @@ export default function AppDemo() {
               </>
             ) : showResults ? (
               <SearchResults
+                id={listId}
                 results={visible}
                 activeIndex={activeIndex}
                 onActiveIndexChange={setActiveIndex}
@@ -551,6 +570,7 @@ export default function AppDemo() {
               />
             ) : (
               <RecentSearches
+                id={listId}
                 label="Recent searches"
                 searches={recentFiles}
                 active={recentFilesActive}
@@ -570,7 +590,7 @@ export default function AppDemo() {
             className="truncate rounded-lg bg-black px-3 py-1.5 text-[12px] leading-4 text-white motion-safe:animate-rise-in"
             style={{ boxShadow: panelShadow }}
           >
-            {toast.text} <span className="text-zinc-500">· the app would close the window now</span>
+            {toast.text} <span className="text-zinc-400">· the app would close the window now</span>
           </p>
         </div>
       )}
@@ -582,6 +602,7 @@ export default function AppDemo() {
  *  box, web searches under the web-search row while only "/" is typed.
  *  Picking one runs it again. */
 function RecentSearches({
+  id,
   label,
   searches,
   display = (s) => s,
@@ -590,6 +611,8 @@ function RecentSearches({
   onActiveChange,
   onPick,
 }: {
+  /** The listbox's id; each option's id is `${id}-${index}`. */
+  id: string;
   label: string;
   /** Newest first. */
   searches: string[];
@@ -603,6 +626,7 @@ function RecentSearches({
 }) {
   return (
     <div
+      id={id}
       role="listbox"
       aria-label={label}
       onMouseLeave={() => onActiveChange(null)}
@@ -611,6 +635,7 @@ function RecentSearches({
       {searches.map((s, i) => (
         <div
           key={s}
+          id={`${id}-${i}`}
           role="option"
           aria-selected={i === active}
           onMouseMove={() => i !== active && onActiveChange(i)}

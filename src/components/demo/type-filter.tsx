@@ -51,7 +51,7 @@ function Pill({ label, count, active, onClick }: { label: string; count: number;
         boxShadow: "0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 8px rgb(0 0 0 / 0.14)",
       }}
     >
-      {label} <span className={active ? "text-black/50" : "text-zinc-500"}>{count}</span>
+      {label} <span className={active ? "text-black/60" : "text-zinc-400"}>{count}</span>
     </button>
   );
 }

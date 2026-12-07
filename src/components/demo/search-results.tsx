@@ -7,6 +7,8 @@ import type { SearchResult } from "./types";
 import { FileIcon } from "./file-icon";
 
 interface SearchResultsProps {
+  /** The listbox's id; each option's id is `${id}-${index}`. */
+  id: string;
   results: SearchResult[];
   /** Highlighted row, driven by the keyboard (ArrowUp/Down) or the pointer. */
   activeIndex: number | null;
@@ -25,7 +27,7 @@ function parentOf(path: string) {
   return parts.slice(-2).join("\\");
 }
 
-export function SearchResults({ results, activeIndex, onActiveIndexChange, onOpen, maxHeight }: SearchResultsProps) {
+export function SearchResults({ id, results, activeIndex, onActiveIndexChange, onOpen, maxHeight }: SearchResultsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef);
   const { handlers, registerItem } = hover;
@@ -60,6 +62,7 @@ export function SearchResults({ results, activeIndex, onActiveIndexChange, onOpe
   return (
     <div
       ref={listRef}
+      id={id}
       role="listbox"
       aria-label="Search results"
       onMouseEnter={handlers.onMouseEnter}
@@ -75,6 +78,7 @@ export function SearchResults({ results, activeIndex, onActiveIndexChange, onOpe
       {results.map((r, i) => (
         <ResultRow
           key={r.id}
+          id={`${id}-${i}`}
           result={r}
           index={i}
           active={i === activeIndex}
@@ -87,6 +91,7 @@ export function SearchResults({ results, activeIndex, onActiveIndexChange, onOpe
 }
 
 interface ResultRowProps {
+  id: string;
   result: SearchResult;
   index: number;
   active: boolean;
@@ -94,13 +99,14 @@ interface ResultRowProps {
   onOpen: (result: SearchResult, reveal: boolean) => void;
 }
 
-function ResultRow({ result, index, active, registerItem, onOpen }: ResultRowProps) {
+function ResultRow({ id, result, index, active, registerItem, onOpen }: ResultRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   useRegisterFluidHoverItem(registerItem, index, ref);
 
   return (
     <div
       ref={ref}
+      id={id}
       data-index={index}
       role="option"
       aria-selected={active}
@@ -116,7 +122,7 @@ function ResultRow({ result, index, active, registerItem, onOpen }: ResultRowPro
         >
           {result.name}
         </span>
-        <span className="truncate text-[10px] leading-3 text-zinc-500">{parentOf(result.path)}</span>
+        <span className="truncate text-[10px] leading-3 text-zinc-400">{parentOf(result.path)}</span>
       </div>
     </div>
   );

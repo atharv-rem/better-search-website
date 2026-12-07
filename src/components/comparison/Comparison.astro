@@ -43,44 +43,56 @@ function parse(source: string): Segment[] {
 	return segments;
 }
 
-const cell = 'border-r border-b border-neutral-200 p-5 transition-colors group-hover:bg-neutral-100 dark:border-neutral-800 dark:group-hover:bg-neutral-900';
+const cell = 'border-r border-b border-neutral-200 p-5 text-left align-top transition-colors group-hover:bg-neutral-100 dark:border-neutral-800 dark:group-hover:bg-neutral-900 max-sm:block';
+const head = 'border-r border-b border-neutral-200 p-5 text-left text-sm font-medium dark:border-neutral-800';
 const label = 'mb-1.5 block text-xs font-medium tracking-wide uppercase sm:hidden';
 ---
 
-<div
-	role="table"
-	aria-label="Windows Search compared with Better Search"
-	class="grid grid-cols-1 border-t border-l border-neutral-200 dark:border-neutral-800 sm:grid-cols-[232fr_376fr_522fr]"
->
-	<div role="row" class="hidden sm:contents">
-		<span role="columnheader" class:list={[cell, 'text-sm font-medium text-neutral-400 dark:text-neutral-500']}>feature</span>
-		<span role="columnheader" class:list={[cell, 'text-sm font-medium text-neutral-400 dark:text-neutral-500']}>windows search</span>
-		<span role="columnheader" class:list={[cell, 'text-sm font-medium text-[#0070f3]']}>better search</span>
-	</div>
-	{
-		rows.map(([feature, windows, betterSearch]) => (
-			<div role="row" class="group grid sm:contents">
-				<span role="rowheader" class:list={[cell, 'text-lg leading-[1.1] font-semibold text-black max-sm:bg-neutral-100 max-sm:py-4 dark:text-neutral-100 max-sm:dark:bg-neutral-900']}>
-					{feature}
-				</span>
-				<span role="cell" class:list={[cell, 'text-[15px] leading-6 text-neutral-500 max-sm:border-b-0 max-sm:pb-3 dark:text-neutral-400']}>
-					<span class:list={[label, 'text-neutral-400 dark:text-neutral-500']}>windows search</span>
-					{windows}
-				</span>
-				<span role="cell" class:list={[cell, 'text-[15px] leading-6 text-neutral-700 dark:text-neutral-300']}>
-					<span class:list={[label, 'text-[#0070f3]']}>better search</span>
-					{parse(betterSearch).map(({ text, bold, code }) => {
-						const weight = bold ? 'font-semibold text-black dark:text-neutral-100' : '';
-						return code ? (
-							<code class:list={['rounded bg-neutral-100 px-1 py-0.5 font-mono text-[13px] dark:bg-neutral-800', weight]}>{text}</code>
-						) : bold ? (
-							<strong class={weight}>{text}</strong>
-						) : (
-							text
-						);
-					})}
-				</span>
-			</div>
-		))
-	}
-</div>
+<!--
+	A real table, so screen readers can move by row and column and hear each cell's headers.
+	Below `sm` it stacks into one card per feature: the column headers are hidden and each
+	cell shows its column's name instead.
+-->
+<table class="w-full table-fixed border-separate border-spacing-0 border-t border-l border-neutral-200 dark:border-neutral-800 max-sm:block">
+	<caption class="sr-only">Windows Search compared with Better Search, feature by feature</caption>
+	<colgroup class="max-sm:hidden">
+		<col class="w-[20.5%]" />
+		<col class="w-[33.3%]" />
+		<col class="w-[46.2%]" />
+	</colgroup>
+	<thead class="max-sm:hidden">
+		<tr>
+			<th scope="col" class:list={[head, 'text-neutral-500 dark:text-neutral-400']}>feature</th>
+			<th scope="col" class:list={[head, 'text-neutral-500 dark:text-neutral-400']}>windows search</th>
+			<th scope="col" class:list={[head, 'text-[#0070f3] dark:text-[#2f8cff]']}>better search</th>
+		</tr>
+	</thead>
+	<tbody class="max-sm:block">
+		{
+			rows.map(([feature, windows, betterSearch]) => (
+				<tr class="group max-sm:block">
+					<th scope="row" class:list={[cell, 'text-lg leading-[1.1] font-semibold text-black max-sm:bg-neutral-100 max-sm:py-4 dark:text-neutral-100 max-sm:dark:bg-neutral-900']}>
+						{feature}
+					</th>
+					<td class:list={[cell, 'text-[15px] leading-6 text-neutral-500 max-sm:border-b-0 max-sm:pb-3 dark:text-neutral-400']}>
+						<span class:list={[label, 'text-neutral-500 dark:text-neutral-400']}>windows search</span>
+						{windows}
+					</td>
+					<td class:list={[cell, 'text-[15px] leading-6 text-neutral-700 dark:text-neutral-300']}>
+						<span class:list={[label, 'text-[#0070f3] dark:text-[#2f8cff]']}>better search</span>
+						{parse(betterSearch).map(({ text, bold, code }) => {
+							const weight = bold ? 'font-semibold text-black dark:text-neutral-100' : '';
+							return code ? (
+								<code class:list={['rounded bg-neutral-100 px-1 py-0.5 font-mono text-[13px] dark:bg-neutral-800', weight]}>{text}</code>
+							) : bold ? (
+								<strong class={weight}>{text}</strong>
+							) : (
+								text
+							);
+						})}
+					</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>

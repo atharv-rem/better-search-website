@@ -499,7 +499,6 @@ function snapOpen(): Figure {
 
 	css += `
 .fg-win{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 4px 6px rgb(0 0 0/.08))}
-.dark .fg-win{--fg-win:#303030}
 .fg-cur{fill:var(--fg-ink);stroke:var(--fg-paper);stroke-width:1.5;stroke-linejoin:round;transform-box:fill-box;transform-origin:0 0;filter:drop-shadow(2px 3px 3px rgb(0 0 0/.3));animation:fg-cur 6s cubic-bezier(.4,0,.2,1) infinite}
 /* The tip rests on the front window, then clicks its way across the others and back. */
 @keyframes fg-cur{
@@ -558,12 +557,9 @@ function instantSearch(): Figure {
 	const svg = `<clipPath id="fg-is-clip"><rect width="341" height="190"/></clipPath><g clip-path="url(#fg-is-clip)">${tiles}${cards}</g>`;
 
 	const css = `
-.fg-is-t{fill:#f4f4f4;transition:fill .2s}
-.fg-host:hover .fg-is-t{fill:#e8e8e8}
-.dark .fg-is-t{fill:#1a1a1a}
-.dark .fg-host:hover .fg-is-t{fill:#262626}
-.fg-is-card{fill:#fff;stroke:#eaeaea;stroke-width:.5}
-.dark .fg-is-card{fill:#2a2a2a;stroke:#3d3d3d}
+.fg-is-t{fill:var(--fgc-is-t);transition:fill .2s}
+.fg-host:hover .fg-is-t{fill:var(--fgc-is-t-hover)}
+.fg-is-card{fill:var(--fgc-is-card);stroke:var(--fgc-is-card-line);stroke-width:.5}
 .fg-is-hit{transform-box:fill-box;transform-origin:center;opacity:0;animation:fg-is-hit 6s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:var(--d)}
 .fg-is-hit .fg-is-card{animation:fg-is-ring 6s ease-out infinite;animation-delay:var(--d)}
 @keyframes fg-is-hit{0%,4%{opacity:0;transform:translateY(6px) scale(.92)}10%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
@@ -606,23 +602,16 @@ function calculator(): Figure {
 		`<path class="fg-ca-gear" transform="translate(295 101) scale(${16 / 256})" d="${gear}"/>`;
 
 	const css = `
-.fg-ca-bg{fill:#fff}
-.fg-ca-ring{fill:none;stroke:#000;stroke-opacity:.1}
-.fg-ca-pill{fill:none;stroke:#000;stroke-opacity:.15}
-.fg-ca-hint{font-size:9px;fill:#000;fill-opacity:.6}
-.fg-ca-slash{fill:#0070f3;font-weight:600}
-.fg-ca-gear{fill:#000;fill-opacity:.55}
-.fg-ca-t{font-size:13px;fill:#262626;white-space:pre}
-.dark .fg-ca-bg{fill:#000}
-.dark .fg-ca-ring{stroke:#fff}
-.dark .fg-ca-pill{stroke:#fff;stroke-opacity:.25}
-.dark .fg-ca-hint,.dark .fg-ca-gear{fill:#fff;fill-opacity:.7}
-.dark .fg-ca-slash,.dark .fg-ca-ans{fill:#2f8cff}
-.dark .fg-ca-t{fill:#fff}
-.fg-ca-ph{fill:#000;fill-opacity:.4;animation:fg-ca-ph ${CYCLE}s ease-in-out infinite}
-.dark .fg-ca-ph{fill-opacity:.5}
+.fg-ca-bg{fill:var(--fgc-ca-bg)}
+.fg-ca-ring{fill:none;stroke:var(--fgc-ca-mono);stroke-opacity:.1}
+.fg-ca-pill{fill:none;stroke:var(--fgc-ca-mono);stroke-opacity:var(--fgc-ca-pill-o)}
+.fg-ca-hint{font-size:9px;fill:var(--fgc-ca-mono);fill-opacity:var(--fgc-ca-hint-o)}
+.fg-ca-slash{fill:var(--fgc-ca-acc);font-weight:600}
+.fg-ca-gear{fill:var(--fgc-ca-mono);fill-opacity:var(--fgc-ca-gear-o)}
+.fg-ca-t{font-size:13px;fill:var(--fgc-ca-t);white-space:pre}
+.fg-ca-ph{fill:#000;fill-opacity:var(--fgc-ca-ph-o);animation:fg-ca-ph ${CYCLE}s ease-in-out infinite}
 .fg-ca-ch{fill-opacity:0;animation:${CYCLE}s linear infinite}
-.fg-ca-ans{fill:#0070f3;fill-opacity:0;animation:fg-ca-ans ${CYCLE}s linear infinite}
+.fg-ca-ans{fill:var(--fgc-ca-acc);fill-opacity:0;animation:fg-ca-ans ${CYCLE}s linear infinite}
 @keyframes fg-ca-ph{0%,4%{opacity:1}8%,90%{opacity:0}97%,100%{opacity:1}}
 @keyframes fg-ca-ans{0%,34%{fill-opacity:0}36%,90%{fill-opacity:1}93%,100%{fill-opacity:0}}
 .fg-host:hover .fg-ca-ph{animation:none;opacity:0}

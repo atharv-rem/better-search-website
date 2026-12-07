@@ -17,13 +17,19 @@ const { svg, css } = figures[Astro.props.name];
 	const ring = document.querySelector<SVGElement>('[data-fg-count]')?.parentElement?.querySelector<SVGElement>('.fg-ring');
 	const out = document.querySelector<SVGTextElement>('[data-fg-count]');
 	if (ring && out) {
+		const show = (p: number) => (out.textContent = Math.round(Math.min(1, p / 0.9) * 2_000_000).toLocaleString('en-US'));
+		let frame = 0;
 		const tick = () => {
-			const p = ring.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0;
-			const n = Math.round(Math.min(1, p / 0.9) * 2_000_000);
-			out.textContent = n.toLocaleString('en-US');
-			requestAnimationFrame(tick);
+			const animation = ring.getAnimations()[0];
+			// Reduced motion leaves the ring still: show the finished count, not 0.
+			show(animation ? (animation.effect?.getComputedTiming().progress ?? 0) : 1);
+			frame = requestAnimationFrame(tick);
 		};
-		requestAnimationFrame(tick);
+		// Only run the per-frame loop while the figure is on screen.
+		new IntersectionObserver(([entry]) => {
+			cancelAnimationFrame(frame);
+			if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+		}).observe(ring);
 	}
 
 	// A click replays each figure's one-shot effect: the class is re-added so the animations restart.

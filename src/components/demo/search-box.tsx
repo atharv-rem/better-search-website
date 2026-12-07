@@ -7,6 +7,10 @@ import { cn } from "./cn";
 // that chat composer's queue, attachments and suggestions (and the animation
 // library and PDF renderer they pulled into every window).
 
+// Where CSS can size the textarea to its text (field-sizing), no script measures it;
+// elsewhere `resize` below grows it by reading scrollHeight.
+const cssSizesField = typeof CSS !== "undefined" && CSS.supports("field-sizing", "content");
+
 interface SearchBoxProps {
   value: string;
   onValueChange: (value: string) => void;
@@ -19,16 +23,21 @@ interface SearchBoxProps {
   className?: string;
   textareaClassName?: string;
   style?: CSSProperties;
+  /** The list the arrow keys move through, while one is shown. */
+  controls?: string;
+  /** Its highlighted option: focus stays in the box, so this is how a screen
+   *  reader hears which one is highlighted. */
+  activeDescendant?: string;
 }
 
 export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
-  ({ value, onValueChange, placeholder, maxRows = 4, leftSlot, rightSlot, className, textareaClassName, style }, ref) => {
+  ({ value, onValueChange, placeholder, maxRows = 4, leftSlot, rightSlot, className, textareaClassName, style, controls, activeDescendant }, ref) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const lineHeight = useRef(0);
 
     const resize = useCallback(() => {
       const el = textareaRef.current;
-      if (!el) return;
+      if (!el || cssSizesField) return;
       if (!lineHeight.current) lineHeight.current = parseFloat(getComputedStyle(el).lineHeight) || 18;
       el.style.height = "auto";
       const max = lineHeight.current * maxRows;
@@ -42,7 +51,7 @@ export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
     // react to its own height writes.
     useEffect(() => {
       const el = textareaRef.current;
-      if (!el) return;
+      if (!el || cssSizesField) return;
       let width = el.offsetWidth;
       const observer = new ResizeObserver(() => {
         if (el.offsetWidth === width) return;
@@ -76,17 +85,20 @@ export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
           placeholder={placeholder}
           rows={1}
           aria-label="Search"
+          aria-controls={controls}
+          aria-activedescendant={activeDescendant}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           className={cn(
-            "w-full resize-none rounded-none bg-transparent px-1.5 py-1.5 outline-none",
+            "w-full resize-none rounded-none bg-transparent px-1.5 py-1.5 outline-none [field-sizing:content]",
             "text-[length:var(--fs-subtitle-compact,13px)] leading-[var(--lh-subtitle-compact,18px)]",
             "pointer-coarse:text-[16px]",
             textareaClassName
           )}
-          style={{ fontVariationSettings: fontWeights.normal }}
+          // Grows with its text, then scrolls: capped like the script fallback (border-box).
+          style={{ fontVariationSettings: fontWeights.normal, maxBlockSize: `${maxRows}lh` }}
         />
         <div className="flex items-center gap-1.5 [&_button]:h-6 [&_button]:text-[length:var(--fs-caption-compact,11px)] [&_button]:leading-[var(--lh-caption-compact,14px)] [&_button.w-7]:w-6">
           {leftSlot}

@@ -1,7 +1,8 @@
 /* Feature-block figures: hairline isometric line art with Vercel blue on whatever is live. */
 .fg {
-  --fg-ink: #262626;
-  --fg-dim: #b4b4b4;
+  /* Colours come from the light/dark palette in global.css. */
+  --fg-ink: var(--fgc-ink);
+  --fg-dim: var(--fgc-dim);
   --fg-acc: #0070f3;
   display: block;
   width: 100%;
@@ -10,16 +11,9 @@
 }
 
 .fg {
-  --fg-paper: #fff;
-  --fg-faint: #d4d4d4;
-  --fg-label: #8a8a8a;
-}
-.dark .fg {
-  --fg-ink: #e5e5e5;
-  --fg-dim: #5a5a5a;
-  --fg-paper: #0a0a0a;
-  --fg-faint: #3f3f3f;
-  --fg-label: #a3a3a3;
+  --fg-paper: var(--fgc-paper);
+  --fg-faint: var(--fgc-faint);
+  --fg-label: var(--fgc-label);
 }
 
 .fg * {
@@ -96,6 +90,12 @@
   }
 }
 
+/* The "pause animations" button: freezes every figure where it is. */
+.fg-paused .fg,
+.fg-paused .fg * {
+  animation-play-state: paused !important;
+}
+
 .fg-host {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -109,8 +109,5 @@
 
 /* Keep figure fills matching the box when it greys out on hover (tailwind neutral-100 / neutral-900). */
 .fg-host:hover .fg {
-  --fg-paper: #f5f5f5;
-}
-.dark .fg-host:hover .fg {
-  --fg-paper: #171717;
+  --fg-paper: var(--fgc-paper-hover);
 }

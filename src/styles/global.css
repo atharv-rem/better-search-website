@@ -10,10 +10,56 @@
   --font-display: "Cal Sans", "Inter Variable", ui-sans-serif, sans-serif;
 }
 
-/* Dark mode is toggled by a `dark` class on <html> (set before paint in Layout). */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Dark mode follows <meta name="color-scheme"> in <head>: "light dark" (the
+ * default) tracks the system preference, "light" / "dark" pin an override set
+ * by the theme toggle. Pure CSS, so it still follows the system without JS.
+ * A `dark` class forces one subtree dark whatever the page is (the app demo).
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])), :root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]), :root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+}
 
 :root {
+  /* Keep `light dark` as the base; the <meta> override maps onto it below. */
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Feature-figure palette (figures.css and figures.ts read these). */
+  --fgc-ink: #262626;
+  --fgc-dim: #b4b4b4;
+  --fgc-paper: #fff;
+  --fgc-paper-hover: #f5f5f5;
+  --fgc-faint: #d4d4d4;
+  --fgc-label: #8a8a8a;
+  --fgc-is-t: #f4f4f4;
+  --fgc-is-t-hover: #e8e8e8;
+  --fgc-is-card: #fff;
+  --fgc-is-card-line: #eaeaea;
+  --fgc-ca-bg: #fff;
+  --fgc-ca-mono: #000;
+  --fgc-ca-acc: #0070f3;
+  --fgc-ca-t: #262626;
+  --fgc-ca-pill-o: 0.15;
+  --fgc-ca-hint-o: 0.6;
+  --fgc-ca-gear-o: 0.55;
+  --fgc-ca-ph-o: 0.4;
+
   --page-bg: #fff;
   --thin-page: #fff;
   --background: oklch(1 0 0);
@@ -49,10 +95,36 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 }
+/* Component-level override: the subtree, its native UI and its tokens are dark. */
 .dark {
+  color-scheme: dark;
+}
+
+:root,
+.dark {
+  @variant dark {
+  --fgc-ink: #e5e5e5;
+  --fgc-dim: #5a5a5a;
+  --fgc-paper: #0a0a0a;
+  --fgc-paper-hover: #171717;
+  --fgc-faint: #3f3f3f;
+  --fgc-label: #a3a3a3;
+  --fg-win: #303030;
+  --fgc-is-t: #1a1a1a;
+  --fgc-is-t-hover: #262626;
+  --fgc-is-card: #2a2a2a;
+  --fgc-is-card-line: #3d3d3d;
+  --fgc-ca-bg: #000;
+  --fgc-ca-mono: #fff;
+  --fgc-ca-acc: #2f8cff;
+  --fgc-ca-t: #fff;
+  --fgc-ca-pill-o: 0.25;
+  --fgc-ca-hint-o: 0.7;
+  --fgc-ca-gear-o: 0.7;
+  --fgc-ca-ph-o: 0.5;
+
   --page-bg: #0a0a0a;
   --thin-page: #0a0a0a;
-  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -84,6 +156,7 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  }
 }
 
 @layer base {

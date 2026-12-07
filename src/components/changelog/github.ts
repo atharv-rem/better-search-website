@@ -15,7 +15,8 @@ const CACHE_KEY = "changelog-releases";
 const MAX_AGE = 60 * 60 * 1000;
 
 async function get<T>(url: string): Promise<T> {
-	const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+	// Background refresh: the bundled history is already on screen.
+	const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" }, priority: "low" });
 	if (!res.ok) throw new Error(`GitHub API ${res.status}`);
 	return res.json();
 }

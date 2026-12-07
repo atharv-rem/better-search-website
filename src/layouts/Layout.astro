@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { themeScript } from '../lib/theme-script.mjs';
 // Fonts used at first paint. Imported with ?url so the preload links point at the same hashed files the CSS loads.
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import calSansLatin from '@fontsource/cal-sans/files/cal-sans-latin-400-normal.woff2?url';
@@ -14,24 +15,39 @@ interface Props {
 
 const {
 	title = 'Better Search: clean, super fast file search for Windows',
-	description = 'Better Search is a 30mb, private and local file search app for Windows. It indexes 2 million files in about 10s, searches in 10-100ms, and uses ~10-17mb of memory and 0% idle CPU.',
+	// Kept under ~160 characters so search results show it whole.
+	description = 'Better Search is a free, open source file search app for Windows. 30mb, private and local: indexes 2 million files in ~10s and searches in 10-100ms.',
 } = Astro.props;
 
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const ogImage = abs('/og-image.png');
 
+const repoUrl = 'https://github.com/atharv-rem/better-search';
+const author = { '@type': 'Person', name: 'Atharv Remeshan', url: 'https://github.com/atharv-rem' };
+
 const jsonLd = {
 	'@context': 'https://schema.org',
-	'@type': 'SoftwareApplication',
-	name: 'Better Search',
-	description,
-	applicationCategory: 'UtilitiesApplication',
-	operatingSystem: 'Windows',
-	image: ogImage,
-	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-	codeRepository: 'https://github.com/atharv-rem/better-search',
-	...(canonical && { url: canonical }),
+	'@graph': [
+		{
+			'@type': 'SoftwareApplication',
+			name: 'Better Search',
+			description,
+			applicationCategory: 'UtilitiesApplication',
+			operatingSystem: 'Windows',
+			fileSize: '30MB',
+			image: ogImage,
+			screenshot: ogImage,
+			downloadUrl: `${repoUrl}/releases/latest`,
+			isAccessibleForFree: true,
+			offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+			author,
+			sameAs: [repoUrl],
+			...(canonical && { url: canonical }),
+		},
+		// Lets search engines show "Better Search" as the site name.
+		...(canonical ? [{ '@type': 'WebSite', name: 'Better Search', url: canonical, author }] : []),
+	],
 };
 ---
 
@@ -39,7 +55,10 @@ const jsonLd = {
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<!-- Applies a saved light/dark override before first paint (see src/lib/theme-script.mjs). -->
+		<script is:inline set:html={themeScript} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -57,6 +76,7 @@ const jsonLd = {
 		{canonical && <link rel="canonical" href={canonical} />}
 
 		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="en_US" />
 		<meta property="og:site_name" content="Better Search" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -70,17 +90,9 @@ const jsonLd = {
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
+		<meta name="twitter:image:alt" content="Better Search: clean, super fast search for Windows" />
 
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
-		<script is:inline>
-			// Apply the saved (or system) theme before first paint to avoid a flash.
-			try {
-				var saved = localStorage.getItem('theme');
-				var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-				document.documentElement.classList.toggle('dark', dark);
-			} catch (e) {}
-		</script>
 	</head>
 	<body>
 		<slot />
