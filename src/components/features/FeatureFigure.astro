@@ -1,18 +1,23 @@
 ---
 import '../../styles/figures.css';
-import { figures, type FigureName } from './figures';
+import type { FigureName } from './figures';
 
 interface Props {
 	name: FigureName;
 }
 
-const { svg, css } = figures[Astro.props.name];
+// The figures are decoration (aria-hidden) but are most of the page's markup, so the HTML only
+// holds the empty, sized <svg>; the script below draws them from figures.ts on load. That keeps
+// the raw HTML mostly text for agents and crawlers that don't run JavaScript.
 ---
 
-<svg class="fg" viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" set:html={svg} />
-<style is:inline set:html={css}></style>
+<svg class="fg" viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-fg={Astro.props.name}></svg>
 
 <script>
+	import { drawFigures } from './draw';
+
+	drawFigures(document);
+
 	// The record counter follows the progress ring's own animation, so the two stay in step.
 	const ring = document.querySelector<SVGElement>('[data-fg-count]')?.parentElement?.querySelector<SVGElement>('.fg-ring');
 	const out = document.querySelector<SVGTextElement>('[data-fg-count]');

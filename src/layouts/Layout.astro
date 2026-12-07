@@ -11,20 +11,28 @@ const preloadFonts = [interLatin, calSansLatin, interTight];
 interface Props {
 	title?: string;
 	description?: string;
+	/** For pages search engines should skip (the 404 page): no canonical, robots noindex. */
+	noindex?: boolean;
 }
 
 const {
 	title = 'Better Search: clean, super fast file search for Windows',
 	// Kept under ~160 characters so search results show it whole.
 	description = 'Better Search is a free, open source file search app for Windows. 30mb, private and local: indexes 2 million files in ~10s and searches in 10-100ms.',
+	noindex = false,
 } = Astro.props;
 
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const ogImage = abs('/og-image.png');
 
 const repoUrl = 'https://github.com/atharv-rem/better-search';
 const author = { '@type': 'Person', name: 'Atharv Remeshan', url: 'https://github.com/atharv-rem' };
+
+// Product terms for search engines and agents (JSON-LD keywords and <meta name="keywords">). The
+// first is the main one. Keep each one a phrase the visible page text contains (the footer says
+// "super fast file search for Windows"), so it describes what is on the page.
+const keywords = ['file search for Windows', 'fast file search'];
 
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -34,6 +42,7 @@ const jsonLd = {
 			name: 'Better Search',
 			description,
 			applicationCategory: 'UtilitiesApplication',
+			keywords: keywords.join(', '),
 			operatingSystem: 'Windows',
 			fileSize: '30MB',
 			image: ogImage,
@@ -71,9 +80,13 @@ const jsonLd = {
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 		<meta name="author" content="Atharv Remeshan" />
+		<meta name="keywords" content={keywords.join(', ')} />
 		{canonical && <link rel="canonical" href={canonical} />}
+		<!-- Agent discovery: markdown copy of the page and the ARD manifest (src/pages/.well-known). -->
+		<link rel="alternate" type="text/markdown" href="/home.md" />
+		<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
 
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="en_US" />

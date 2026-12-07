@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Hosts serve dist/404.html with status 404 for any path that doesn't exist. Agents that ask
+// for text/markdown get the same message in markdown from middleware.ts on Vercel.
+---
+
+<Layout title="Page not found | Better Search" description="This page does not exist. Better Search is a free, open source file search app for Windows." noindex>
+	<main class="mx-auto w-full max-w-[1130px] px-5 pt-24 pb-32 sm:px-10 sm:pt-[200px]">
+		<h1 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
+			page not found <span class="text-neutral-500 dark:text-neutral-400">404</span>
+		</h1>
+		<p class="mt-6 max-w-[520px] text-base leading-7 text-neutral-600 dark:text-neutral-400">
+			There is nothing at this address. Better Search is a free, open source file search app for Windows, and this site
+			is a single page.
+		</p>
+		<ul class="mt-6 flex flex-col gap-2 text-base text-neutral-800 underline underline-offset-4 dark:text-neutral-100">
+			<li><a href="/">Go to the home page</a></li>
+			<li><a href="/llms.txt">llms.txt (for AI agents)</a></li>
+			<li><a href="/sitemap.xml">Sitemap</a></li>
+		</ul>
+	</main>
+</Layout>

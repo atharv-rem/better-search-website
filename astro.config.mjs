@@ -16,8 +16,10 @@ export default defineConfig({
   site,
   integrations: [
     react(),
-    // Generates /llms.txt, /llms-full.txt and a .md copy of each page after the build.
+    // Generates /llms-full.txt and a .md copy of each page (/home.md) after the build. /llms.txt
+    // is src/pages/llms.txt.ts instead, so it can carry the when-to-use guidance for agents.
     llms({
+      generateLlmsTxt: false,
       name: 'Better Search',
       titleSelector: 'title',
       description:

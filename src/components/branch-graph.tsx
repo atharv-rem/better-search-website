@@ -2,7 +2,7 @@
 
 import { GitBranchIcon, GitMergeIcon, TagIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface CommitRef {
@@ -154,6 +154,7 @@ function Avatar({ author, size = "sm" }: { author: Commit["author"]; size?: "sm"
 
 export function BranchGraph({ commits, title = "History", showStats = true, onSelect, className }: BranchGraphProps) {
   const reduce = useReducedMotion();
+  const fadeId = `bg-fade-${useId().replace(/:/g, "")}`;
   const { laneOf, edges, width } = useMemo(() => layout(commits), [commits]);
   const graphW = PAD_LEFT + PAD + (width - 1) * LANE;
   const [hover, setHover] = useState<number | null>(null);
@@ -226,11 +227,22 @@ export function BranchGraph({ commits, title = "History", showStats = true, onSe
       <div className="relative py-1.5" onMouseLeave={() => setHover(null)}>
         <svg
           aria-hidden
-          className="pointer-events-none absolute top-1.5 left-0"
+          className="pointer-events-none absolute top-1.5 left-0 overflow-hidden"
           fill="none"
-          height={commits.length * ROW}
+          height={commits.length * ROW + 6}
           width={graphW}
         >
+          <defs>
+            <linearGradient gradientUnits="userSpaceOnUse" id={`${fadeId}-g`} x1="0" x2="0" y1={commits.length * ROW - ROW / 2 + R} y2={commits.length * ROW + 6}>
+              <stop offset="0" stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id={fadeId} maskUnits="userSpaceOnUse" x="0" y="0" width={graphW} height={commits.length * ROW + 6}>
+              <rect fill="white" height={commits.length * ROW - ROW / 2 + R} width={graphW} />
+              <rect fill={`url(#${fadeId}-g)`} height={ROW / 2 - R + 6} width={graphW} y={commits.length * ROW - ROW / 2 + R} />
+            </mask>
+          </defs>
+          <g mask={`url(#${fadeId})`}>
           {edges.map((e, i) => (
             <motion.path
               animate={{ pathLength: 1, opacity: 1 }}
@@ -243,6 +255,7 @@ export function BranchGraph({ commits, title = "History", showStats = true, onSe
               transition={reduce ? { duration: 0 } : { duration: 0.5, delay: e.from * 0.035, ease: [0.23, 1, 0.32, 1] }}
             />
           ))}
+          </g>
           {commits.map((c, i) => {
             const tone = laneTone(laneOf[i]);
             const active = hover === i || shown === i;
@@ -278,7 +291,7 @@ export function BranchGraph({ commits, title = "History", showStats = true, onSe
               <div
                 aria-label={`${c.message}, ${c.author.name}, ${shortDate(c.date)}, ${c.sha.slice(0, 7)}`}
                 className={cn(
-                  "relative flex h-9 cursor-default items-center gap-2 pe-3 outline-none sm:pe-4 transition-colors duration-100",
+                  "relative flex cursor-default items-center gap-2 pe-3 outline-none sm:pe-4 transition-colors duration-100",
                   hover === i ? "bg-accent/60" : "",
                   "focus-visible:bg-accent/60 focus-visible:shadow-[inset_2px_0_0_var(--color-ring)]",
                 )}
@@ -295,7 +308,7 @@ export function BranchGraph({ commits, title = "History", showStats = true, onSe
                   rowRefs.current[i] = el;
                 }}
                 role="listitem"
-                style={{ paddingInlineStart: graphW + 4 }}
+                style={{ height: ROW, paddingInlineStart: graphW + 4 }}
                 tabIndex={i === focusRow ? 0 : -1}
               >
                 {(c.refs ?? []).map((ref) => (

@@ -34,3 +34,22 @@
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Agent discovery (vercel.json mirrors these). Link points agents at the machine-readable files
+# (RFC 8288); the /.well-known files need their media types and open CORS so agents can read them.
+# Serving markdown for Accept: text/markdown is Vercel-only (middleware.ts); /home.md is the copy.
+/
+  Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </home.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"
+/home.md
+  Content-Type: text/markdown; charset=utf-8
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+  Access-Control-Allow-Origin: *
+/.well-known/ai-catalog.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+/.well-known/agent-skills/index.json
+  Access-Control-Allow-Origin: *
+/.well-known/agent-skills/install-better-search/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *

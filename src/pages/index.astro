@@ -30,13 +30,14 @@ const features = [
 
 <Layout>
 	<main class="mx-auto w-full max-w-[1130px] px-5 pt-24 pb-32 sm:px-10 sm:pt-[200px]">
-		<header class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+		<!-- A <div>, not <header>: astro-llms-md drops <header>, and with it the H1 from /home.md. -->
+		<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
 			<h1 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 				<span class="sr-only">Better Search: </span>clean, super fast<br />
 				search <span class="text-neutral-500 dark:text-neutral-400">for windows</span>
 			</h1>
 
-			<div class="flex shrink-0 items-center gap-2 sm:gap-3">
+			<div class="flex shrink-0 items-center gap-2 sm:gap-3" data-llms-ignore>
 				<a
 					href={repoUrl}
 					target="_blank"
@@ -66,10 +67,11 @@ const features = [
 					download
 				</a>
 			</div>
-		</header>
+		</div>
 
 		<!-- Diagonal box pattern background, from https://opensourceui.in/components/diagonal-box-pattern (MIT). -->
 		<section
+			id="demo"
 			class="relative isolate mt-5 h-[540px] overflow-hidden rounded-xl sm:rounded-3xl border border-neutral-200/70 bg-white dark:border-neutral-800 dark:bg-[#111] [background-image:repeating-linear-gradient(45deg,var(--box-line)_0,var(--box-line)_1px,transparent_0,transparent_50%)] [--box-line:#f5f5f5] dark:[--box-line:#1c1c1c] [background-size:12px_12px] sm:mt-8 sm:h-[640px]"
 			aria-label="App demo"
 		>
@@ -78,7 +80,7 @@ const features = [
 			</AppDemo>
 		</section>
 
-		<section class="mt-24 sm:mt-[150px]">
+		<section id="features" class="mt-24 sm:mt-[150px]">
 			<div class="flex items-end justify-between gap-4">
 				<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 					30mb app <span class="text-neutral-500 dark:text-neutral-400">with<br />powerful features</span>
@@ -87,6 +89,7 @@ const features = [
 				     reduced motion is on: nothing moves then. -->
 				<button
 					id="figures-motion"
+					data-llms-ignore
 					type="button"
 					aria-controls="feature-list"
 					class="shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 motion-reduce:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
@@ -114,7 +117,7 @@ const features = [
 			</ul>
 		</section>
 
-		<section class="mt-24 sm:mt-[150px]">
+		<section id="comparison" class="mt-24 sm:mt-[150px]">
 			<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 				better search <span class="text-neutral-500 dark:text-neutral-400">vs<br />windows search</span>
 			</h2>
@@ -123,7 +126,7 @@ const features = [
 			</div>
 		</section>
 
-		<section class="mt-24 sm:mt-[150px]" data-llms-ignore>
+		<section id="changelog" class="mt-24 sm:mt-[150px]" data-llms-ignore>
 			<h2 class="thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
 				changelog <span class="text-neutral-500 dark:text-neutral-400">of every<br />release</span>
 			</h2>
@@ -152,6 +155,12 @@ const features = [
 		</div>
 	</footer>
 </Layout>
+
+<script>
+	// Exposes page tools to AI agents in browsers that support WebMCP (src/lib/webmcp.ts).
+	import { registerWebMcpTools } from '../lib/webmcp';
+	registerWebMcpTools();
+</script>
 
 <script>
 	// Pauses and resumes every looping figure. The record counter follows the ring's
