@@ -13,6 +13,8 @@ interface Props {
 	description?: string;
 	/** For pages search engines should skip (the 404 page): no canonical, robots noindex. */
 	noindex?: boolean;
+	/** For a blog article: BlogPosting structured data and og:type article instead of the app's. */
+	article?: { headline: string; published: Date; modified?: Date; keywords: string[] };
 }
 
 const {
@@ -20,9 +22,13 @@ const {
 	// Kept under ~160 characters so search results show it whole.
 	description = 'Better Search is a free, open source file search app for Windows. 30mb, private and local: indexes 2 million files in ~10s and searches in 10-100ms.',
 	noindex = false,
+	article,
 } = Astro.props;
 
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// The markdown copy astro-llms-md writes of this page: /home.md for the home page (and the 404
+// page, which has none of its own), /blog/x.md for /blog/x/.
+const markdownHref = Astro.url.pathname === '/' || noindex ? '/home.md' : `${Astro.url.pathname.replace(/\/+$/, '')}.md`;
 const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const ogImage = abs('/og-image.png');
 
@@ -34,7 +40,22 @@ const author = { '@type': 'Person', name: 'Atharv Remeshan', url: 'https://githu
 // "super fast file search for Windows"), so it describes what is on the page.
 const keywords = ['file search for Windows', 'fast file search'];
 
-const jsonLd = {
+const articleLd = article && {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: article.headline,
+	description,
+	datePublished: article.published.toISOString(),
+	dateModified: (article.modified ?? article.published).toISOString(),
+	keywords: article.keywords.join(', '),
+	image: ogImage,
+	author,
+	publisher: author,
+	about: { '@type': 'SoftwareApplication', name: 'Better Search', operatingSystem: 'Windows', url: abs('/') },
+	...(canonical && { url: canonical, mainEntityOfPage: canonical }),
+};
+
+const jsonLd = articleLd ?? {
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
@@ -82,13 +103,15 @@ const jsonLd = {
 		<meta name="description" content={description} />
 		<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 		<meta name="author" content="Atharv Remeshan" />
-		<meta name="keywords" content={keywords.join(', ')} />
+		<meta name="keywords" content={(article?.keywords ?? keywords).join(', ')} />
 		{canonical && <link rel="canonical" href={canonical} />}
 		<!-- Agent discovery: markdown copy of the page and the ARD manifest (src/pages/.well-known). -->
-		<link rel="alternate" type="text/markdown" href="/home.md" />
+		<link rel="alternate" type="text/markdown" href={markdownHref} />
 		<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={article ? 'article' : 'website'} />
+		{article && <meta property="article:published_time" content={article.published.toISOString()} />}
+		{article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:site_name" content="Better Search" />
 		<meta property="og:title" content={title} />

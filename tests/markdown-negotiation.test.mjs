@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
 	handleMarkdownRequest,
+	markdownCopyOf,
 	notFoundMarkdown,
 	parseAccept,
 	wantsMarkdown,
@@ -40,6 +41,20 @@ describe('parseAccept', () => {
 	});
 });
 
+describe('markdownCopyOf', () => {
+	const cases = [
+		['/blog/', '/blog.md'],
+		['/blog/some-article/', '/blog/some-article.md'],
+		['/blog/some-article', '/blog/some-article.md'],
+		['/blog/some-article/index.html', '/blog/some-article.md'],
+		['/', null], // the home page's copy is /home.md
+		['/llms.txt', null], // a file, not a page
+	];
+	for (const [path, expected] of cases) {
+		it(`${path} -> ${expected}`, () => assert.equal(markdownCopyOf(path), expected));
+	}
+});
+
 describe('notFoundMarkdown', () => {
 	const body = notFoundMarkdown('/missing', 'https://www.bettersearch.site');
 	it('explains the error in markdown', () => {
@@ -64,6 +79,8 @@ describe('handleMarkdownRequest', () => {
 		calls.push({ path: url.pathname, init });
 		if (url.pathname === '/home.md') return new Response('# Better Search\n\nHome page.');
 		if (url.pathname === '/llms.txt') return new Response('# Better Search');
+		if (url.pathname === '/blog/an-article/') return new Response('<!DOCTYPE html>');
+		if (url.pathname === '/blog/an-article.md') return new Response('# An article');
 		return new Response('not found', { status: 404 });
 	};
 
@@ -100,6 +117,14 @@ describe('handleMarkdownRequest', () => {
 
 	it('lets an existing non-home file through', async () => {
 		assert.equal(await handleMarkdownRequest(req('/llms.txt', 'text/markdown'), fakeFetch), undefined);
+	});
+
+	it("serves an article's markdown copy", async () => {
+		const res = await handleMarkdownRequest(req('/blog/an-article/', 'text/markdown'), fakeFetch);
+		assert.equal(res.status, 200);
+		assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
+		assert.equal(res.headers.get('vary'), 'Accept');
+		assert.equal(await res.text(), '# An article');
 	});
 
 	it('falls back to HTML when /home.md is missing', async () => {

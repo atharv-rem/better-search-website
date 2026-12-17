@@ -1,6 +1,10 @@
 import type { SearchResult } from "./types";
+import { appsMatching, MOCK_APPS } from "./snap";
 import { extensionOf, groupOf } from "./file-groups";
 import { MOCK_FILES, MOCK_FOLDERS, MOCK_PAGES, MOCK_TEXT } from "./mock-data";
+
+// The "Inside files" mode, the Start menu apps listed above files, and the
+// browsers a web search can go to, as the app gets them from Windows.
 
 // Stands in for the app's Go backend and Rust shell: the same questions
 // (search, preview) answered from the mock drive in mock-data.ts.
@@ -39,6 +43,49 @@ export function mockSearch(query: string, limit = 50): SearchResult[] {
   }
   scored.sort((a, b) => b.score - a.score || a.result.name.length - b.result.name.length);
   return scored.slice(0, limit).map((s) => s.result);
+}
+
+// --- Apps ------------------------------------------------------------------
+
+/** The Start menu apps that match `query`, listed above the files as the app
+ *  does (App.tsx `withApps`): a Start menu entry isn't in the index. */
+export function withApps(files: SearchResult[], query: string, limit: number): SearchResult[] {
+  const matched = appsMatching(MOCK_APPS, query);
+  if (!matched.length) return files;
+  const names = new Set(matched.map((a) => a.name.toLowerCase()));
+  const isListedApp = (f: SearchResult) => /\.lnk$/i.test(f.name) && names.has(f.name.slice(0, -4).toLowerCase());
+  const listed = matched.map(
+    (app, i): SearchResult => ({
+      id: -1 - i,
+      name: app.name,
+      path: `shell:AppsFolder\\${app.id}`,
+      type: "app",
+      size: 0,
+      modified_at: 0,
+      open_count: 0,
+      app_id: app.id,
+    })
+  );
+  return [...listed, ...files.filter((f) => !isListedApp(f))].slice(0, limit);
+}
+
+// --- Inside files ----------------------------------------------------------
+
+/** Files whose text holds every word of `query`: Windows Search's answer in
+ *  the app, here read from the text and pages the previews show. */
+export function mockSearchContent(query: string, limit = 50): SearchResult[] {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const found: { result: SearchResult; score: number }[] = [];
+  for (const result of MOCK_FILES) {
+    if (result.type === "directory") continue;
+    const page = MOCK_PAGES[result.name];
+    const body = (MOCK_TEXT[result.name] ?? page?.map((p) => p.text).join("\n") ?? "").toLowerCase();
+    if (!body || !terms.every((t) => body.includes(t))) continue;
+    found.push({ result, score: terms.reduce((n, t) => n + body.split(t).length - 1, 0) });
+  }
+  found.sort((a, b) => b.score - a.score);
+  return found.slice(0, limit).map((f) => f.result);
 }
 
 // --- Previews --------------------------------------------------------------

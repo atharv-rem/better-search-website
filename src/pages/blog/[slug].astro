@@ -1,0 +1,186 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Logo from '../../assets/icons/logo.svg';
+import Wordmark from '../../assets/icons/wordmark.svg';
+import FileDownload from '../../assets/icons/file-download-outline.svg';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog');
+	return posts.map((post: CollectionEntry<'blog'>) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, keywords } = post.data;
+
+// The other articles, newest first, as further reading.
+const others = (await getCollection('blog'))
+	.filter((p: CollectionEntry<'blog'>) => p.id !== post.id)
+	.sort((a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const releaseUrl = 'https://github.com/atharv-rem/better-search/releases/latest';
+---
+
+<Layout
+	title={`${title} | Better Search`.length <= 60 ? `${title} | Better Search` : title}
+	description={description}
+	article={{ headline: title, published: pubDate, modified: updatedDate, keywords }}
+>
+	<main class="mx-auto w-full max-w-[720px] px-5 pt-5 pb-32 sm:px-10 sm:pt-6">
+		<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+			<a href="/" class="flex items-center gap-2 text-neutral-900 hover:opacity-70 dark:text-neutral-100">
+				<Logo class="size-5" aria-hidden="true" />
+				<span class="sr-only">Better Search</span>
+				<Wordmark class="h-4 w-auto" aria-hidden="true" />
+			</a>
+		</nav>
+
+		<article class="mt-12">
+			<h1 class="thin-display font-display text-3xl leading-[1.1] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.4rem]">
+				{title}
+			</h1>
+			<div class="prose mt-8">
+				<Content />
+			</div>
+		</article>
+
+		<a
+			href={releaseUrl}
+			class="mt-16 inline-flex h-9 items-center gap-2 rounded-lg bg-black pl-3 pr-4 font-display text-base text-white shadow-md shadow-black/10 transition-opacity hover:opacity-80 dark:bg-neutral-900 dark:ring-1 dark:ring-neutral-700 sm:h-[46px] sm:gap-2.5 sm:rounded-xl sm:pl-3.5 sm:pr-5 sm:text-xl sm:shadow-lg sm:shadow-black/25 [--thin-bg:#000] dark:[--thin-bg:#171717] thin-display"
+		>
+			<FileDownload class="size-5 shrink-0 sm:size-6" aria-hidden="true" />
+			download
+		</a>
+
+		{
+			others.length > 0 && (
+				<section class="mt-16" aria-labelledby="more-articles">
+					<h2 id="more-articles" class="font-display text-xl text-neutral-900 dark:text-neutral-100">
+						More articles
+					</h2>
+					<ul class="mt-4 flex flex-col gap-3">
+						{others.map((p: CollectionEntry<'blog'>) => (
+							<li>
+								<a href={`/blog/${p.id}/`} class="text-base text-neutral-700 underline underline-offset-4 hover:text-black dark:text-neutral-300 dark:hover:text-white">
+									{p.data.title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+	</main>
+</Layout>
+
+<style>
+	/* Body text of the rendered markdown. Its elements aren't in this component's
+	   template, so the rules are :global() under .prose. Colors are variables so the
+	   site's dark variant (global.css: system preference or the theme toggle) can swap them. */
+	@reference "../../styles/global.css";
+
+	.prose {
+		--p-text: var(--color-neutral-700);
+		--p-strong: var(--color-neutral-900);
+		--p-muted: var(--color-neutral-600);
+		--p-line: var(--color-neutral-200);
+		--p-quote: var(--color-neutral-300);
+		--p-code-bg: var(--color-neutral-100);
+		@variant dark {
+			--p-text: var(--color-neutral-300);
+			--p-strong: var(--color-neutral-100);
+			--p-muted: var(--color-neutral-400);
+			--p-line: var(--color-neutral-800);
+			--p-quote: var(--color-neutral-700);
+			--p-code-bg: var(--color-neutral-800);
+		}
+		color: var(--p-text);
+		font-size: 1.0625rem;
+		line-height: 1.8;
+	}
+	.prose :global(h2) {
+		margin-top: 2.75rem;
+		font-family: var(--font-display);
+		font-size: 1.6rem;
+		line-height: 1.2;
+		color: var(--p-strong);
+	}
+	.prose :global(h3) {
+		margin-top: 2rem;
+		font-size: 1.15rem;
+		font-weight: 600;
+		color: var(--p-strong);
+	}
+	.prose :global(p),
+	.prose :global(ul),
+	.prose :global(ol),
+	.prose :global(table),
+	.prose :global(blockquote),
+	.prose :global(pre) {
+		margin-top: 1.1rem;
+	}
+	.prose :global(ul) {
+		list-style: disc;
+		padding-left: 1.4rem;
+	}
+	.prose :global(ol) {
+		list-style: decimal;
+		padding-left: 1.4rem;
+	}
+	.prose :global(li) {
+		margin-top: 0.4rem;
+	}
+	.prose :global(a) {
+		color: var(--p-strong);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.prose :global(strong) {
+		font-weight: 600;
+		color: var(--p-strong);
+	}
+	.prose :global(code) {
+		border-radius: 0.25rem;
+		background: var(--p-code-bg);
+		padding: 0.1rem 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+		/* Long paths and registry keys wrap on phones instead of widening the page. */
+		overflow-wrap: anywhere;
+	}
+	.prose :global(pre) {
+		overflow-x: auto;
+		border-radius: 0.75rem;
+		background: var(--p-code-bg);
+		padding: 1rem 1.25rem;
+		line-height: 1.6;
+	}
+	.prose :global(pre code) {
+		background: none;
+		padding: 0;
+	}
+	.prose :global(blockquote) {
+		border-left: 3px solid var(--p-quote);
+		padding-left: 1rem;
+		color: var(--p-muted);
+	}
+	.prose :global(table) {
+		display: block;
+		overflow-x: auto;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+	.prose :global(th),
+	.prose :global(td) {
+		border: 1px solid var(--p-line);
+		padding: 0.6rem 0.8rem;
+		text-align: left;
+		vertical-align: top;
+	}
+	.prose :global(th) {
+		font-weight: 600;
+		color: var(--p-strong);
+	}
+</style>

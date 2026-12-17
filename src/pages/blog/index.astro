@@ -1,0 +1,61 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Logo from '../../assets/icons/logo.svg';
+import Wordmark from '../../assets/icons/wordmark.svg';
+
+type Post = CollectionEntry<'blog'>;
+
+const posts: Post[] = (await getCollection('blog')).sort(
+	(a: Post, b: Post) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const groups = [
+	{ id: 'comparisons', title: 'Comparisons', posts: posts.filter((p) => p.data.category === 'comparison') },
+	{ id: 'guides', title: 'Guides', posts: posts.filter((p) => p.data.category === 'guide') },
+].filter((g) => g.posts.length > 0);
+const date = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Layout
+	title="Articles on finding files faster on Windows | Better Search"
+	description="Guides to Windows search and comparisons of Better Search with Everything, Listary, Flow Launcher, PowerToys and Windows Search."
+>
+	<main class="mx-auto w-full max-w-[720px] px-5 pt-16 pb-32 sm:px-10 sm:pt-24">
+		<nav aria-label="Breadcrumb">
+			<a href="/" class="flex w-fit items-center gap-2 text-neutral-900 hover:opacity-70 dark:text-neutral-100">
+				<Logo class="size-5" aria-hidden="true" />
+				<span class="sr-only">Better Search</span>
+				<Wordmark class="h-4 w-auto" aria-hidden="true" />
+			</a>
+		</nav>
+
+		<h1 class="mt-12 thin-display font-display text-3xl leading-[1.05] tracking-tight text-neutral-800 dark:text-neutral-100 sm:text-[2.6rem]">
+			articles <span class="text-neutral-500 dark:text-neutral-400">on finding<br />files on windows</span>
+		</h1>
+
+		{
+			groups.map((group) => (
+				<section class="mt-14" aria-labelledby={group.id}>
+					<h2 id={group.id} class="text-sm font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+						{group.title}
+					</h2>
+					<ul class="mt-4 flex flex-col border-t border-neutral-200 dark:border-neutral-800">
+						{group.posts.map((post) => (
+							<li class="border-b border-neutral-200 dark:border-neutral-800">
+								<a href={`/blog/${post.id}/`} class="group block py-6">
+									<h3 class="text-lg font-semibold leading-snug text-black group-hover:underline group-hover:underline-offset-4 dark:text-neutral-100">
+										{post.data.title}
+									</h3>
+									<p class="mt-2 text-base leading-7 text-neutral-600 dark:text-neutral-400">{post.data.description}</p>
+									<time datetime={post.data.pubDate.toISOString()} class="mt-2 block text-sm text-neutral-500">
+										{date(post.data.pubDate)}
+									</time>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</main>
+</Layout>

@@ -6,7 +6,6 @@
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-pixel: "Geist Pixel Square", ui-monospace, monospace;
   --font-display: "Cal Sans", "Inter Variable", ui-sans-serif, sans-serif;
 }
 
@@ -171,10 +170,12 @@
   }
 }
 
-/* Cal Sans ships in a single weight; paint a thin background-coloured outline over the glyphs to lighten them. */
+/* Cal Sans ships in a single weight. A background-coloured -webkit-text-stroke used to thin the glyphs,
+   but at 1x scale the sub-pixel stroke left ragged, haloed edges on dark text, so the class is now a no-op
+   and the font renders at its own weight. */
 @layer utilities {
   .thin-display {
-    -webkit-text-stroke: 0.015em var(--thin-bg, var(--thin-page));
+    -webkit-text-stroke: 0;
   }
 }
 
@@ -205,6 +206,44 @@
       opacity: 0;
     }
   }
+  /* The AI answer: words fade in out of a blur, source cards rise in one after
+     another, citation chips pop in, the caret pulses and "Reading" shimmers. */
+  --animate-word-in: word-in 300ms ease-out both;
+  --animate-card-in: card-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-caret: caret 900ms ease-in-out infinite;
+  --animate-shimmer: shimmer 1.5s linear infinite;
+  /* Words fade in; the blur on top (below) is only for a mouse. */
+  @keyframes word-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0%;
+    }
+    to {
+      background-position: -100% 0%;
+    }
+  }
 }
 
 /* The tokens live on the demo, not :root, so they don't touch the page. The
@@ -212,6 +251,8 @@
 .bs-demo {
   /* The window is drawn bigger than the app's own size on a wide page. */
   --demo-scale: 1;
+  /* The search bar opacity setting: solid here (bg-black/(--bar-alpha)). */
+  --bar-alpha: 100%;
   --hover: rgb(255 255 255 / 0.06);
   --active: rgb(255 255 255 / 0.1);
   --focus-ring: #6b97ff;
@@ -258,14 +299,6 @@
   }
 }
 
-@font-face {
-  font-family: "Geist Pixel Square";
-  src: url("../assets/fonts/GeistPixel-Square.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Inter Variable', sans-serif;
@@ -307,4 +340,18 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The app's words also come out of a blur, but a filter layer per word is the
+   costliest thing on the page, so only a mouse (not a phone) gets it. */
+@keyframes word-in-blur {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --animate-word-in: word-in-blur 300ms ease-out both;
+  }
 }

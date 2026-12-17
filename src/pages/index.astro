@@ -3,11 +3,20 @@ import Layout from '../layouts/Layout.astro';
 import AppDemo from '../components/demo/AppDemo';
 import GithubLogo from '../assets/icons/GithubLogo.svg';
 import Logo from '../assets/icons/logo.svg';
+import Wordmark from '../assets/icons/wordmark.svg';
 import FileDownload from '../assets/icons/file-download-outline.svg';
 import Changelog from '../components/changelog/Changelog';
 import Comparison from '../components/comparison/Comparison.astro';
 import FeatureFigure from '../components/features/FeatureFigure.astro';
 import type { FigureName } from '../components/features/figures';
+import { getCollection } from 'astro:content';
+
+// Linked from the footer, newest first and by kind, so search engines and readers can reach every article.
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const articleGroups = [
+	{ title: 'comparisons', posts: posts.filter((p) => p.data.category === 'comparison') },
+	{ title: 'guides', posts: posts.filter((p) => p.data.category === 'guide') },
+].filter((g) => g.posts.length > 0);
 
 const repoUrl = 'https://github.com/atharv-rem/better-search';
 const releaseUrl = `${repoUrl}/releases/latest`;
@@ -61,7 +70,7 @@ const features = [
 					id="download-link"
 					href={releaseUrl}
 					data-repo="atharv-rem/better-search"
-					class="flex h-9 items-center gap-2 rounded-lg bg-black dark:bg-neutral-900 dark:ring-1 dark:ring-neutral-700 px-4 font-display text-base sm:h-[46px] sm:gap-2.5 sm:rounded-xl sm:px-5 sm:text-xl text-white [--thin-bg:#000] dark:[--thin-bg:#171717] thin-display shadow-md shadow-black/10 sm:shadow-lg sm:shadow-black/25 transition-opacity hover:opacity-80"
+					class="flex h-9 items-center gap-2 rounded-lg bg-black dark:bg-neutral-900 dark:ring-1 dark:ring-neutral-700 pl-3 pr-4 font-display text-base sm:h-[46px] sm:gap-2.5 sm:rounded-xl sm:pl-3.5 sm:pr-5 sm:text-xl text-white [--thin-bg:#000] dark:[--thin-bg:#171717] thin-display shadow-md shadow-black/10 sm:shadow-lg sm:shadow-black/25 transition-opacity hover:opacity-80"
 				>
 					<FileDownload class="size-5 shrink-0 sm:size-6" aria-hidden="true" />
 					download
@@ -124,6 +133,10 @@ const features = [
 			<div class="mt-9">
 				<Comparison />
 			</div>
+			<p class="mt-6 text-base text-neutral-600 dark:text-neutral-400">
+				Read the full <a href="/blog/better-search-vs-windows-search/" class="text-neutral-900 underline underline-offset-4 dark:text-neutral-100">Better Search vs Windows Search comparison</a>,
+				or see how it compares with <a href="/blog/better-search-vs-everything/" class="text-neutral-900 underline underline-offset-4 dark:text-neutral-100">Everything</a>.
+			</p>
 		</section>
 
 		<section id="changelog" class="mt-24 sm:mt-[150px]" data-llms-ignore>
@@ -139,15 +152,34 @@ const features = [
 	<footer>
 		<div class="mx-auto mb-16 grid w-full max-w-[1130px] gap-10 px-5 sm:mb-24 sm:grid-cols-2 sm:gap-6 sm:px-10">
 			<div>
-				<h2 class="flex items-center gap-2.5 font-pixel text-xl text-neutral-900 dark:text-neutral-100">
+				<h2 class="flex items-center gap-2.5 text-neutral-900 dark:text-neutral-100">
 					<Logo class="size-6" aria-hidden="true" />
-					Better Search
+					<span class="sr-only">Better Search</span>
+					<Wordmark class="h-5 w-auto" aria-hidden="true" />
 				</h2>
 				<p class="mt-3 max-w-[460px] text-base leading-7 text-neutral-600 dark:text-neutral-400">
 					Clean, super fast file search for Windows. A 30mb app that indexes 2 million files in about 10s and
 					searches in 10 - 100ms, entirely private and local, with open source code on GitHub.
 				</p>
 			</div>
+			<nav aria-label="Articles" class="grid gap-8 sm:grid-cols-2 sm:gap-6">
+				{
+					articleGroups.map((group) => (
+						<div>
+							<p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">{group.title}</p>
+							<ul class="mt-3 flex flex-col gap-2 text-[15px] leading-6 text-neutral-700 dark:text-neutral-300">
+								{group.posts.map((post) => (
+									<li>
+										<a href={`/blog/${post.id}/`} class="underline-offset-4 hover:text-black hover:underline dark:hover:text-white">
+											{post.data.shortTitle ?? post.data.title}
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</nav>
 		</div>
 
 		<div aria-hidden="true" class="pointer-events-none h-[11vw] select-none overflow-hidden text-center">

@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { fontWeights } from "./font-weight";
+import { useShape } from "./shape";
+import { fieldTouchClass } from "./type-scale";
 import { cn } from "./cn";
 
 // The search bar: a textarea that grows with its text up to `maxRows`, over a
@@ -7,15 +9,13 @@ import { cn } from "./cn";
 // that chat composer's queue, attachments and suggestions (and the animation
 // library and PDF renderer they pulled into every window).
 
-// Where CSS can size the textarea to its text (field-sizing), no script measures it;
-// elsewhere `resize` below grows it by reading scrollHeight.
-const cssSizesField = typeof CSS !== "undefined" && CSS.supports("field-sizing", "content");
-
 interface SearchBoxProps {
   value: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
   maxRows?: number;
+  /** Green text right after what's typed: the calculator's answer. */
+  ghost?: string;
   /** Under the text, on the left: a hint. */
   leftSlot?: ReactNode;
   /** Under the text, on the right: buttons. */
@@ -31,13 +31,14 @@ interface SearchBoxProps {
 }
 
 export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
-  ({ value, onValueChange, placeholder, maxRows = 4, leftSlot, rightSlot, className, textareaClassName, style, controls, activeDescendant }, ref) => {
+  ({ value, onValueChange, placeholder, maxRows = 4, ghost, leftSlot, rightSlot, className, textareaClassName, style, controls, activeDescendant }, ref) => {
+    const shape = useShape();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const lineHeight = useRef(0);
 
     const resize = useCallback(() => {
       const el = textareaRef.current;
-      if (!el || cssSizesField) return;
+      if (!el) return;
       if (!lineHeight.current) lineHeight.current = parseFloat(getComputedStyle(el).lineHeight) || 18;
       el.style.height = "auto";
       const max = lineHeight.current * maxRows;
@@ -51,7 +52,7 @@ export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
     // react to its own height writes.
     useEffect(() => {
       const el = textareaRef.current;
-      if (!el || cssSizesField) return;
+      if (!el) return;
       let width = el.offsetWidth;
       const observer = new ResizeObserver(() => {
         if (el.offsetWidth === width) return;
@@ -73,33 +74,57 @@ export const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>(
           textareaRef.current?.focus();
         }}
         className={cn(
-          "flex cursor-text flex-col gap-1 rounded-xl p-2 transition-[box-shadow,color] duration-80",
+          "flex cursor-text flex-col gap-1 p-2 transition-[box-shadow,color] duration-80",
+          shape.container,
           className
         )}
         style={style}
       >
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => onValueChange(e.target.value)}
-          placeholder={placeholder}
-          rows={1}
-          aria-label="Search"
-          aria-controls={controls}
-          aria-activedescendant={activeDescendant}
-          spellCheck={false}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          className={cn(
-            "w-full resize-none rounded-none bg-transparent px-1.5 py-1.5 outline-none [field-sizing:content]",
-            "text-[length:var(--fs-subtitle-compact,13px)] leading-[var(--lh-subtitle-compact,18px)]",
-            "pointer-coarse:text-[16px]",
-            textareaClassName
+        {/* The ghost sits on a copy of the text laid out like the textarea's,
+            so it starts where the typing ends, wrapped lines and all. */}
+        <div className="relative">
+          {/* The ghost is drawing only; screen readers get the answer here.
+              Always there, as a live region has to exist before it changes. */}
+          <span role="status" className="sr-only">
+            {ghost ?? ""}
+          </span>
+          {ghost && (
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 overflow-hidden px-1.5 py-1.5 wrap-break-word whitespace-pre-wrap",
+                "text-[length:var(--fs-subtitle-compact,13px)] leading-[var(--lh-subtitle-compact,18px)]",
+                fieldTouchClass,
+                textareaClassName
+              )}
+              style={{ fontVariationSettings: fontWeights.normal }}
+            >
+              <span className="invisible">{value}</span>
+              <span className="text-emerald-400"> {ghost}</span>
+            </div>
           )}
-          // Grows with its text, then scrolls: capped like the script fallback (border-box).
-          style={{ fontVariationSettings: fontWeights.normal, maxBlockSize: `${maxRows}lh` }}
-        />
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => onValueChange(e.target.value)}
+            placeholder={placeholder}
+            rows={1}
+            aria-label="Search"
+            aria-controls={controls}
+            aria-activedescendant={activeDescendant}
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            className={cn(
+              "block w-full resize-none rounded-none bg-transparent px-1.5 py-1.5 outline-none",
+              "text-[length:var(--fs-subtitle-compact,13px)] leading-[var(--lh-subtitle-compact,18px)]",
+              fieldTouchClass,
+              textareaClassName
+            )}
+            style={{ fontVariationSettings: fontWeights.normal }}
+          />
+        </div>
         <div className="flex items-center gap-1.5 [&_button]:h-6 [&_button]:text-[length:var(--fs-caption-compact,11px)] [&_button]:leading-[var(--lh-caption-compact,14px)] [&_button.w-7]:w-6">
           {leftSlot}
           {/* ml-auto: the buttons stay right with or without a hint. */}

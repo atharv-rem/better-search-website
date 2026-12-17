@@ -42,6 +42,12 @@ export default defineConfig({
     },
   },
 
+  // The articles' code blocks are short commands, styled by the article page in the site's own
+  // light and dark colors. Shiki would pin them to one theme with inline styles.
+  markdown: {
+    syntaxHighlight: false,
+  },
+
   vite: {
     plugins: [tailwindcss()]
   }

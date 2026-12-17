@@ -162,6 +162,56 @@ describe('homepage content without JavaScript', () => {
 	});
 });
 
+describe('articles', () => {
+	let pages;
+	before(async () => {
+		const sitemap = await (await get('/sitemap.xml')).text();
+		pages = [...sitemap.matchAll(/<loc>([^<]+\/blog\/[^<]+\/)<\/loc>/g)].map((m) => m[1]);
+	});
+
+	it('the sitemap lists the articles and the homepage links to each', async () => {
+		assert.ok(pages.length >= 1);
+		const home = await (await get('/')).text();
+		for (const url of pages) assert.ok(home.includes(`href="${new URL(url).pathname}"`), url);
+	});
+
+	it('each article has one H1, sequential headings, a matching canonical and BlogPosting data', async () => {
+		for (const url of pages) {
+			const res = await fetch(local(url));
+			assert.equal(res.status, 200, url);
+			const html = await res.text();
+			const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+			assert.equal(levels.filter((l) => l === 1).length, 1, url);
+			levels.reduce((prev, level) => (assert.ok(level <= prev + 1, `${url}: h${prev} -> h${level}`), level));
+			assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
+			const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+			assert.equal(ld['@type'], 'BlogPosting', url);
+			assert.ok(ld.headline && ld.datePublished, url);
+			const description = html.match(/<meta name="description" content="([^"]*)">/)[1];
+			assert.ok(description.length <= 160, `${url}: description is ${description.length} chars`);
+		}
+	});
+
+	it('Accept: text/markdown gets the article in markdown', async () => {
+		for (const url of pages) {
+			const res = await fetch(local(url), { headers: { accept: 'text/markdown' } });
+			assert.equal(res.status, 200, url);
+			assert.match(res.headers.get('content-type'), /^text\/markdown/);
+			const body = await res.text();
+			assert.match(body, /\n# \S/, url);
+			assert.ok(!body.includes('<!DOCTYPE'), url);
+		}
+	});
+
+	it('internal links in articles resolve', async () => {
+		for (const url of pages) {
+			const html = await (await fetch(local(url))).text();
+			const links = new Set([...html.matchAll(/href="(\/[^"#]*)"/g)].map((m) => m[1]));
+			for (const link of links) assert.equal((await get(link)).status, 200, `${url} -> ${link}`);
+		}
+	});
+});
+
 describe('brand and product terms', () => {
 	let html;
 	before(async () => (html = await (await get('/')).text()));

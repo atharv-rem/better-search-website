@@ -4,7 +4,7 @@
 // quarter of the bundle.
 //
 // To add one, copy its SVG from @phosphor-icons/core (assets/<weight>/) into
-// ./icons, keeping its file name, and export it below.
+// src/assets/icons, keeping its file name, and export it below.
 import { forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from "react";
 
 export type IconWeight = "regular" | "duotone" | "fill";
@@ -51,10 +51,18 @@ function icon(name: string): Icon {
 }
 
 export const AppWindowIcon = icon("app-window");
+export const ArrowClockwiseIcon = icon("arrow-clockwise");
+export const ArrowCounterClockwiseIcon = icon("arrow-counter-clockwise");
+export const ArrowSquareOutIcon = icon("arrow-square-out");
+export const ArrowsClockwiseIcon = icon("arrows-clockwise");
 export const CaretDownIcon = icon("caret-down");
 export const CheckIcon = icon("check");
+export const ClipboardTextIcon = icon("clipboard-text");
 export const ClockCounterClockwiseIcon = icon("clock-counter-clockwise");
 export const DiscIcon = icon("disc");
+export const DownloadSimpleIcon = icon("download-simple");
+export const EyeIcon = icon("eye");
+export const EyeSlashIcon = icon("eye-slash");
 export const FileIcon = icon("file");
 export const FileAudioIcon = icon("file-audio");
 export const FileCIcon = icon("file-c");
@@ -69,6 +77,7 @@ export const FileImageIcon = icon("file-image");
 export const FileJpgIcon = icon("file-jpg");
 export const FileJsIcon = icon("file-js");
 export const FileJsxIcon = icon("file-jsx");
+export const FileMagnifyingGlassIcon = icon("file-magnifying-glass");
 export const FileMdIcon = icon("file-md");
 export const FilePdfIcon = icon("file-pdf");
 export const FilePngIcon = icon("file-png");
@@ -85,6 +94,23 @@ export const FileVideoIcon = icon("file-video");
 export const FileXlsIcon = icon("file-xls");
 export const FileZipIcon = icon("file-zip");
 export const FolderIcon = icon("folder");
+export const FolderOpenIcon = icon("folder-open");
 export const GearSixIcon = icon("gear-six");
+export const GlobeIcon = icon("globe");
+export const GlobeSimpleIcon = icon("globe-simple");
+export const HardDriveIcon = icon("hard-drive");
 export const LinkIcon = icon("link");
+export const LockSimpleIcon = icon("lock-simple");
+export const MagnifyingGlassIcon = icon("magnifying-glass");
+export const MinusIcon = icon("minus");
+export const PencilSimpleIcon = icon("pencil-simple");
+export const PlusIcon = icon("plus");
+export const PowerIcon = icon("power");
+// Not Phosphor's own: drawn on its 256 grid with its regular stroke (16), for
+// the clipboard history's pins and keywords.
+export const PushPinIcon = icon("push-pin");
+export const ShieldCheckIcon = icon("shield-check");
+export const TagIcon = icon("tag");
 export const TerminalIcon = icon("terminal");
+export const TrashIcon = icon("trash");
+export const XIcon = icon("x");
